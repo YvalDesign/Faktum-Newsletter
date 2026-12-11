@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'Faktum zeigt dir den Bundestag in 60 Sekunden: echte Reden, kurz und verständlich. Melde dich zum Newsletter an und verpasse nichts mehr.',
+} = Astro.props;
+const bild = new URL('/img/vorschau.jpg', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="de" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#131416" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={bild} />
+    <meta property="og:locale" content="de_DE" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Articulat CF und Upgrade kommen aus dem Adobe-Fonts-Kit der bisherigen Seite. Lädt es nicht, greift Archivo -->
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link rel="stylesheet" href="https://use.typekit.net/xac8oan.css" />
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '../scripts/einblenden';
+    </script>
+  </body>
+</html>

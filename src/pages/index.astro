@@ -1,239 +1,540 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import { Image } from "astro:assets";
-import mockup from "../assets/mockupbundes.png";
-const url = new URL(Astro.request.url);
-const success = url.searchParams.get("success");
+export const prerender = true;
+import Basis from '../layouts/Basis.astro';
+import Kopf from '../components/Kopf.astro';
+import Fuss from '../components/Fuss.astro';
+import Adler from '../components/Adler.astro';
+import Anmeldung from '../components/Anmeldung.astro';
+
+const formularPosen = ['winken', 'zeigen', 'karte', 'einwerfen', 'jubeln', 'nachdenken', 'warten'];
+
+const schritte = [
+  // Aufteilung wie auf der Lösungsfolie im Readdeck (Pascal, 11.12.2026)
+  {
+    bild: 'front-rede',
+    titel: 'Zielgruppengerecht',
+    text: 'Politik verständlich und kurz aufbereitet, aber trotzdem mit Tiefe. Echte Reden aus dem Bundestag, gekürzt und mit Untertiteln.',
+    alt: 'Faktum-Screen mit einer gekürzten Bundestagsrede im Hochformat, Untertiteln und Daumen-Knöpfen',
+  },
+  {
+    bild: 'front-profil',
+    titel: 'Politik-Profil',
+    text: 'Aus deinen Bewertungen entsteht dein eigenes Profil. Es zeigt dir, wie nah du den einzelnen Parteien bist.',
+    alt: 'Politisches Profil in Faktum: dein Bild zu den Parteien aus deinen eigenen Bewertungen, ohne Wahlempfehlung',
+  },
+  {
+    bild: 'front-belohnung',
+    titel: 'Gamification',
+    text: 'Quiz, Streaks und Belohnungen sorgen dafür, dass du wieder Bock auf Politik hast.',
+    alt: 'Faktum-Screen nach einem abgeschlossenen Thema: jubelnder Adler, Level-up und eine Quizfrage',
+  },
+];
 ---
 
-<Layout title="Faktum Newsletter">
-  <main>
-    <div class="hero">
-      <div class="herotxt">
-        <div class="hcolor">
-          <h1>LASST UNS <br />WIEDER BOCK AUF <br /> POLITIK MACHEN!</h1>
-        </div>
-        <p>
-          Du willst keine neuen Updates zu Faktum verpassen? Dann melde dich
-          kostenlos bei unserem Newsletter an!
-        </p>
-        <form method="POST" action="/api/subscribe.post" class="input-wrapper">
-          <input
-            type="email"
-            name="email"
-            placeholder="Deine E-Mail..."
-            required
-          />
+<Basis title="Faktum · Lasst uns wieder Bock auf Politik machen!">
+  <div class="licht" aria-hidden="true"></div>
+  <Kopf />
 
-          <label class="optin">
-            <input type="checkbox" name="optin" class="check" required />
-            Ich stimme der Verarbeitung meiner Daten zu.
-          </label>
-          <button type="submit">VERPASSE NICHTS MEHR!</button>
-        </form>
-        {
-          success === "true" && (
-            <p style="color: green;">
-              🎉 Danke für deine Anmeldung zum Newsletter!
-            </p>
-          )
-        }
+  <main id="inhalt">
+    <!-- Erster Bildschirm -->
+    <section class="held" aria-labelledby="held-titel">
+      <div class="wrap held-raster">
+        <h1 class="h-display held-titel" id="held-titel">
+          Lasst uns wieder <span class="markiert">Bock</span> auf Politik machen!
+        </h1>
+
+        <div class="held-duo">
+          <div class="schein schein-duo" aria-hidden="true"></div>
+          <div class="duo" data-kippen>
+            <img
+              class="duo-links"
+              src="/img/mockups/front-home.webp"
+              alt="Faktum-Startseite mit dem Bundestag-Liveticker und den Bereichen, die bald kommen"
+              width="378"
+              height="905"
+              fetchpriority="high"
+              decoding="async"
+            />
+            <img
+              class="duo-rechts"
+              src="/img/mockups/front-profil.webp"
+              alt="Politisches Profil in Faktum: dein Bild zu den Parteien aus deinen eigenen Bewertungen, ohne Wahlempfehlung"
+              width="378"
+              height="905"
+              decoding="async"
+            />
+          </div>
+        </div>
+
+
+        <div class="held-anmeldung">
+          <div class="held-buehne">
+            <div class="schein" aria-hidden="true"></div>
+            <Adler id="adler-oben" start="winken" posen={formularPosen} class="held-adler" />
+          </div>
+          <div class="karte held-karte" id="anmelden">
+            <h2 class="karte-titel">Newsletter</h2>
+            <p class="karte-text">Einmal im Monat, kostenlos, jederzeit abbestellbar.</p>
+            <Anmeldung id="form-oben" adler="adler-oben" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- So sieht Faktum aus -->
+    <section class="app" aria-labelledby="app-titel">
+      <div class="wrap app-raster">
+        <div class="app-text" data-einblenden>
+          <h2 class="h2" id="app-titel">Der Bundestag in 60&nbsp;Sekunden.</h2>
+          <p class="text-gross">
+            Mit Faktum machst du dir selbst ein Bild davon, was im Bundestag passiert, direkt aus der
+            Quelle und ohne Influencer dazwischen. Faktum kürzt Plenarsitzungen, Ausschüsse und Co. auf
+            das Wesentliche und begleitet dich Schritt für Schritt auf dem Weg zu deiner eigenen
+            politischen Haltung.
+          </p>
+          <p class="hinweis">Screens aus unserem Prototyp. Die App ist noch nicht im Store.</p>
+        </div>
+        <div class="app-bild" data-einblenden style="--i:1" aria-hidden="true">
+          <div class="duo" data-kippen>
+            <img class="duo-links" src="/img/mockups/front-home.webp" alt="" width="378" height="905" loading="lazy" decoding="async" />
+            <img class="duo-rechts" src="/img/mockups/front-profil.webp" alt="" width="378" height="905" loading="lazy" decoding="async" />
+          </div>
+        </div>
       </div>
 
-      <Image
-        src={mockup}
-        alt="Mockup der App Faktum auf einem Smartphone zwischen zwei Steinen"
-        className="heroimg"
-        format="avif"
-      />
-    </div>
+      <div class="wrap karussell">
+      <button class="pfeil pfeil-zurueck" type="button" aria-label="Vorheriger Screen" data-richtung="-1">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <button class="pfeil pfeil-weiter" type="button" aria-label="Nächster Screen" data-richtung="1">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <ol class="schritte" aria-label="So funktioniert Faktum">
+        {
+          schritte.map((s, i) => (
+            <li class="schritt" data-einblenden style={`--i:${i}`}>
+              <div class="schritt-bild">
+                <img src={`/img/mockups/${s.bild}.webp`} alt={s.alt} width="378" height="905" loading="lazy" decoding="async" />
+              </div>
+              <h3 class="h3">{s.titel}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      </div>
+    </section>
+
+    <!-- Der Newsletter -->
+    <section class="brief" aria-labelledby="brief-titel">
+      <div class="wrap">
+        <div class="nach-oben" data-einblenden>
+          <h2 class="sr-only" id="brief-titel">Zum Newsletter</h2>
+          <a class="knopf-oben" href="#anmelden">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Zum Newsletter
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <style>
-    body {
-      padding: 0;
-    }
-    .hero {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      max-width: 1440px;
-      min-height: 100vh;
-      height: auto;
-      margin: 0 auto;
-      overflow-x: clip;
-      overflow-y: visible;
-    }
+  <Fuss />
+<script>
+  // Knopf „Zum Newsletter“: Adler und Karte mittig auf den Bildschirm holen (Pascal, 11.12.2026)
+  const knopfOben = document.querySelector<HTMLAnchorElement>('.knopf-oben');
+  knopfOben?.addEventListener('click', (ev) => {
+    const handy = !matchMedia('(min-width: 960px)').matches;
+    const ziel = document.querySelector<HTMLElement>(handy ? '.held-anmeldung' : '.held-raster');
+    if (!ziel) return;
+    ev.preventDefault();
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ziel.scrollIntoView({ block: 'center', behavior: ruhig ? 'auto' : 'smooth' });
+  });
 
-    .herotxt {
-      display: flex;
-      position: absolute;
-      flex-direction: column;
-      align-self: center;
-      gap: 2rem;
-      padding-inline: 2vw;
-    }
+  // Am Handy: ein Screen groß, Pfeile wechseln (am Ende geht es wieder von vorn los)
+  const karussell = document.querySelector<HTMLElement>('.karussell');
+  const liste = karussell?.querySelector<HTMLElement>('.schritte');
+  if (karussell && liste) {
+    karussell.querySelectorAll<HTMLButtonElement>('.pfeil').forEach((knopf) => {
+      knopf.addEventListener('click', () => {
+        const breite = liste.clientWidth;
+        const anzahl = liste.children.length;
+        const jetzt = Math.round(liste.scrollLeft / breite);
+        const ziel = (jetzt + Number(knopf.dataset.richtung) + anzahl) % anzahl;
+        liste.scrollTo({ left: ziel * breite, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    });
+  }
+</script>
+</Basis>
 
-    h1 {
-      font-family: var(--arth);
-      font-style: italic;
-      color: var(--text);
-      font-size: clamp(3vw, 5vw, 70px);
-      line-height: 123%;
-    }
+<style>
+  /* Weiches oranges Licht oben, gibt dem dunklen Grund Tiefe */
+  .licht {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 120vh;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 78% 18%, rgba(241, 90, 36, 0.16), transparent 70%),
+      radial-gradient(40% 35% at 10% 0%, rgba(251, 176, 59, 0.06), transparent 70%);
+    z-index: 0;
+  }
+  main {
+    position: relative;
+    z-index: 1;
+  }
 
-    p {
-      font-family: var(--upgb);
-      color: var(--text);
-      font-size: 2.5vw;
-      font-size: clamp(1.5vw, 2.5vw, 32px);
-      max-width: 40ch;
+  /* ---------- Erster Bildschirm ---------- */
+  /* Reihenfolge (Pascal, 10.12.2026): Headline, zwei Telefone, Text, Newsletter mit Adler */
+  .held {
+    padding-block: var(--s-4) var(--s-8);
+  }
+  .held-raster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'titel'
+      'duo'
+      'anmeldung';
+  }
+  .held-titel {
+    grid-area: titel;
+  }
+  .held-duo {
+    grid-area: duo;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-top: var(--s-6); /* mehr Luft unter der Headline (Pascal, 11.12.2026) */
+  }
+  .schein.schein-duo {
+    /* doppelte Klasse, sonst gewinnt .schein und der Schein ragt rechts aus dem Bildschirm */
+    right: 50%;
+    bottom: 20%;
+    transform: translateX(50%);
+    width: 90%;
+  }
+  .held-anmeldung {
+    grid-area: anmeldung;
+    margin-top: -16px; /* etwas Luft zu den Telefonen (Pascal, 10.12.2026), Karte fängt trotzdem im ersten Bildschirm an */
+    position: relative;
+    z-index: 2;
+  }
+  .held-buehne {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: -34px; /* Adler steht auf der Karte */
+    z-index: 2;
+    pointer-events: none;
+  }
+  :global(.held-adler) {
+    width: 230px;
+  }
+  .schein {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 260px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(241, 90, 36, 0.32), transparent);
+    filter: blur(10px);
+    z-index: -1;
+  }
+
+  .duo {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: min(84%, 520px);
+    padding-block: 0 8%;
+    will-change: transform;
+  }
+  .duo img {
+    width: 48%;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 60px rgba(241, 90, 36, 0.14));
+  }
+  .duo-links {
+    transform: rotate(5deg);
+    margin-right: -2%;
+    z-index: 1;
+  }
+  .duo-rechts {
+    transform: translateY(8%) rotate(5deg);
+    margin-left: -2%;
+  }
+
+  .karte {
+    position: relative;
+    background: var(--glas);
+    border: 1px solid var(--linie);
+    border-radius: 24px;
+    padding: var(--s-5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 24px 48px rgba(0, 0, 0, 0.45);
+  }
+  .held-karte {
+    position: relative;
+    z-index: 1;
+  }
+  .karte-titel {
+    margin: 0;
+    font-family: var(--f-high);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .karte-text {
+    margin: var(--s-1) 0 var(--s-4);
+    font-size: 15px;
+    color: var(--text-mittel);
+  }
+
+  .app-bild {
+    display: none;
+  }
+
+  /* PC: Aufbau wie vorher (Pascal, 10.12.2026). Text und Karte links, großer Adler rechts,
+     die zwei Telefone stehen im Abschnitt darunter */
+  @media (min-width: 960px) {
+    .held-raster {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      grid-template-areas:
+        'titel buehne'
+        'karte buehne';
+      column-gap: var(--s-8);
+      align-items: start;
+    }
+    .held-duo {
+      display: none;
+    }
+    .held-anmeldung {
+      display: contents;
+    }
+    .duo {
+      width: min(100%, 520px);
+      padding-block: 4% 10%;
+    }
+    .held-buehne {
+      grid-area: buehne;
       margin: 0;
+      justify-content: center;
+      align-self: center;
     }
+    :global(.held-adler) {
+      width: min(115%, 580px); /* etwas größer (Pascal, 11.12.2026) */
+      max-width: none;
+    }
+    .schein {
+      right: 50%;
+      bottom: 10%;
+      transform: translateX(50%);
+      width: 120%;
+    }
+    .held-karte {
+      grid-area: karte;
+      margin-top: var(--s-5);
+      max-width: 520px;
+      padding: var(--s-6) var(--s-6) var(--s-4);
+    }
+    .js .held-buehne,
+    .js .held-karte {
+      animation: rein 700ms var(--ease-out) both;
+    }
+    .js .held-buehne { animation-delay: 160ms; }
+    .js .held-karte { animation-delay: 220ms; }
 
-    .heroimg {
-      display: block;
-      margin-right: 0;
-      transform: translateX(18%); /* oder 50px, etc. */
+    .app-raster {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: center;
+    }
+    .app-bild {
+      display: flex;
+      justify-content: center;
+    }
+  }
 
-      height: 100%;
-      max-height: 100vh;
+  /* Einstieg beim Laden: kurz und gestaffelt */
+  .js .held-raster > * {
+    animation: rein 700ms var(--ease-out) both;
+  }
+  .js .held-duo { animation-delay: 80ms; }
+  .js .held-anmeldung { animation-delay: 220ms; }
+  @keyframes rein {
+    from { opacity: 0; transform: translateY(16px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .held-raster > * { animation: einblenden 300ms ease both; }
+    @keyframes einblenden { from { opacity: 0; } }
+  }
+
+  /* ---------- So sieht Faktum aus ---------- */
+  .app {
+    padding-block: var(--s-8);
+  }
+  .app-text .text-gross {
+    margin-top: var(--s-4);
+  }
+  .hinweis {
+    margin: var(--s-4) 0 0;
+    font-size: 15px;
+    color: var(--text-mittel);
+  }
+  /* Handy: ein Screen groß mit Text darunter, Pfeile links und rechts (Pascal, 10.12.2026) */
+  .karussell {
+    position: relative;
+    margin-top: var(--s-7);
+    container-type: inline-size;
+  }
+  .schritte {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .schritte::-webkit-scrollbar {
+    display: none;
+  }
+  .schritt {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    text-align: center;
+  }
+  .schritt[data-einblenden] {
+    opacity: 1;
+    transform: none;
+  }
+  .schritt-bild {
+    width: 56%;
+    margin: 0 auto var(--s-5);
+  }
+  .schritt-bild img {
+    width: 100%;
+    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5));
+    transition: transform 400ms var(--ease-out);
+  }
+  .schritt p {
+    margin: var(--s-2) auto 0;
+    font-size: 16px;
+    color: var(--text-mittel);
+    max-width: 30ch;
+  }
+  .pfeil {
+    position: absolute;
+    top: calc(50% - 24px); /* Mitte von Screen und Text zusammen (Pascal, 11.12.2026) */
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--linie-stark);
+    background: var(--glas);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+    touch-action: manipulation;
+  }
+  .pfeil:active {
+    transform: scale(0.94);
+  }
+  .pfeil-zurueck {
+    left: var(--rand);
+  }
+  .pfeil-weiter {
+    right: var(--rand);
+  }
+
+  @media (min-width: 760px) {
+    .karussell {
+      margin-top: var(--s-8);
+    }
+    .pfeil {
+      display: none;
+    }
+    .schritte {
+      display: grid;
+      overflow: visible;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+    .schritt {
+      text-align: left;
+    }
+    .schritt[data-einblenden]:not(.sichtbar) {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .schritt-bild {
       width: auto;
-      object-fit: contain;
+      margin: 0 0 var(--s-5);
+      padding-inline: 12%;
     }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      margin-inline-start: 1rem;
-      flex-direction: column;
+    .schritt p {
+      margin-inline: 0;
+      max-width: 34ch;
     }
-
-    input {
-      padding: 1.3rem 1.4rem;
-      font-size: 1.1rem;
-      border: 2px solid #ffffff;
-      border-radius: 20px;
-      color: var(--text);
-      background: var(--bg);
-      width: 100%;
-      max-width: 500px;
-      box-sizing: border-box;
-      z-index: 2;
+    .schritt:nth-child(2) {
+      margin-top: var(--s-7);
     }
-
-    .optin {
-      color: white;
-      font-family: var(--upgb);
-      display: flex;
-      padding: 2vw;
-    }
-
-    .check {
-      display: block;
-      width: 5vw;
-      margin-right: 4%;
-    }
-
-    button {
-      width: 100%;
-      max-width: 400px;
-      padding-block: 1rem;
-      cursor: pointer;
-      margin-top: 7%;
-
-      border-radius: 20px;
-      border: none;
-
-      font-family: var(--arth);
-      color: var(--bg);
-      font-size: 1.5rem;
-      justify-self: center;
-      background: linear-gradient(to right, var(--grad1), var(--grad2));
-    }
-
-    @media (min-width: 1000px) {
-      button {
-        margin-top: 4%;
+    @media (hover: hover) and (pointer: fine) {
+      .schritt:hover .schritt-bild img {
+        transform: translateY(-8px) rotate(-1.5deg);
       }
     }
-
-    input:focus {
-      outline: none;
-      border: 3px solid #ffffff;
+  }
+  @media (min-width: 960px) {
+    .app {
+      padding-block: var(--s-9);
     }
+  }
 
-    @media (max-width: 1000px) {
-      body {
-        padding: 0;
-      }
-      .hero {
-        flex-direction: column;
-        align-items: center;
-        gap: 2rem;
-      }
-
-      h1 {
-        text-align: center;
-        font-size: 9vw;
-        color: #1b1c1f;
-      }
-
-      .hcolor {
-        background: linear-gradient(to right, var(--grad1), var(--grad2));
-        width: 100vw;
-        padding-block: 1rem;
-        margin-top: -35px;
-      }
-
-      p {
-        text-align: center;
-        justify-self: center;
-        margin: auto;
-        font-size: 4.5vw;
-        max-width: 30ch;
-      }
-
-      .input-wrapper {
-        margin-inline: auto;
-        width: 70vw;
-        align-items: center;
-      }
-      input button {
-        margin: auto;
-      }
-
-      button {
-        font-size: 1.3rem;
-      }
-
-      .herotxt {
-        position: relative;
-        order: 2;
-      }
-
-      .heroimg {
-        order: 1;
-        width: auto;
-        height: auto;
-        max-height: 90vh;
-
-        transform: translateX(-3vw); /* oder 50px, etc. */
-
-        overflow-x: clip;
-      }
+  /* ---------- Nach oben zum Newsletter ---------- */
+  .brief {
+    padding-block: var(--s-6) var(--s-9);
+  }
+  .nach-oben {
+    display: flex;
+    justify-content: center;
+  }
+  .knopf-oben {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-height: 56px;
+    padding: 0 var(--s-6);
+    border-radius: 999px;
+    background: var(--akzent-verlauf);
+    color: var(--akzent-dunkel);
+    font: 700 18px/1 var(--f-high);
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(241, 90, 36, 0.35);
+    transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
+    touch-action: manipulation;
+  }
+  .knopf-oben:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .knopf-oben:hover {
+      box-shadow: 0 12px 32px rgba(241, 90, 36, 0.45);
     }
-    @media (max-width: 550px) {
-      .heroimg {
-        width: 160%;
-      }
-    }
-
-    @media (max-width: 400px) {
-      button {
-        font-size: 1.05rem;
-      }
-    }
-  </style>
-</Layout>
+  }
+</style>

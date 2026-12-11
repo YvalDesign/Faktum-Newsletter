@@ -1,0 +1,335 @@
+---
+/**
+ * Newsletter-Anmeldung. Schickt wie die bisherige Seite an /api/subscribe.post
+ * mit den Feldern "email" und "optin". Ohne JavaScript funktioniert es als normales Formular.
+ * Mit JavaScript: Prüfung vor dem Absenden, Lade- und Erfolgszustand, Adler reagiert (data-adler).
+ */
+interface Props {
+  id: string;
+  adler?: string;
+  knopf?: string;
+}
+const { id, adler, knopf = 'Verpasse nichts mehr!' } = Astro.props;
+---
+
+<form
+  class="anmeldung"
+  id={id}
+  method="POST"
+  action="/api/subscribe.post"
+  data-adler={adler}
+  data-zustand="leer"
+  novalidate
+>
+  <label class="sr-only" for={`${id}-email`}>Deine E-Mail-Adresse</label>
+  <div class="feld">
+    <svg class="feld-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
+      <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <input
+      id={`${id}-email`}
+      type="email"
+      name="email"
+      placeholder="Deine E-Mail"
+      autocomplete="email"
+      inputmode="email"
+      autocapitalize="off"
+      spellcheck="false"
+      required
+      aria-describedby={`${id}-meldung`}
+    />
+  </div>
+
+  <label class="optin">
+    <input type="checkbox" name="optin" required aria-describedby={`${id}-meldung`} />
+    <span class="haken" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </span>
+    <span class="optin-text">
+      Ich stimme der Verarbeitung meiner Daten zu.
+    </span>
+  </label>
+
+  <button type="submit" class="knopf">
+    <span class="knopf-inhalt" data-text-fuer="leer">{knopf}</span>
+    <span class="knopf-inhalt" data-text-fuer="senden" aria-hidden="true">
+      <span class="kreisel"></span> Einen Moment
+    </span>
+    <span class="knopf-inhalt" data-text-fuer="fertig" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path class="haken-strich" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      Du bist dabei!
+    </span>
+  </button>
+
+  <p class="meldung" id={`${id}-meldung`} role="status" aria-live="polite"></p>
+  <p class="klein">Abmelden geht jederzeit mit einem Klick. Details in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+</form>
+
+<style>
+  .anmeldung {
+    display: grid;
+    gap: var(--s-3);
+    width: 100%;
+  }
+
+  /* Eingabefeld */
+  .feld {
+    position: relative;
+  }
+  .feld-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translateY(-50%);
+    color: var(--text-schwach);
+    transition: color 200ms ease;
+    pointer-events: none;
+  }
+  .feld input {
+    width: 100%;
+    height: 56px;
+    padding: 0 var(--s-5) 0 54px;
+    border-radius: 999px;
+    border: 1px solid var(--linie-stark);
+    background: var(--flaeche-1);
+    color: var(--text);
+    font: 500 17px/1 var(--f-text);
+    outline: none;
+    transition:
+      border-color 200ms ease,
+      box-shadow 240ms var(--ease-out),
+      background-color 200ms ease;
+  }
+  .feld input::placeholder {
+    color: var(--text-schwach);
+  }
+  .feld input:focus {
+    border-color: var(--akzent);
+    box-shadow: 0 0 0 4px rgba(244, 122, 44, 0.18);
+    background: #1e1f22;
+  }
+  .feld:focus-within .feld-icon {
+    color: var(--akzent);
+  }
+  .anmeldung[data-fehler='email'] .feld input {
+    border-color: var(--fehler);
+    box-shadow: 0 0 0 4px rgba(255, 90, 79, 0.16);
+    animation: wackeln 360ms var(--ease-out);
+  }
+
+  /* Einwilligung */
+  .optin {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: var(--s-3);
+    align-items: start;
+    min-height: 44px;
+    padding: var(--s-2) var(--s-1);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-mittel);
+    cursor: pointer;
+  }
+  .optin input {
+    position: absolute;
+    opacity: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  .haken {
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    border-radius: 8px;
+    border: 1.5px solid var(--linie-stark);
+    background: var(--flaeche-1);
+    display: grid;
+    place-items: center;
+    color: var(--akzent-dunkel);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+  .haken svg {
+    width: 16px;
+    height: 16px;
+  }
+  .haken path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 220ms var(--ease-out) 40ms;
+  }
+  .optin input:checked + .haken {
+    background: var(--akzent-verlauf);
+    border-color: transparent;
+  }
+  .optin input:checked + .haken path {
+    stroke-dashoffset: 0;
+  }
+  .optin:active .haken {
+    transform: scale(0.9);
+  }
+  .optin input:focus-visible + .haken {
+    outline: 2px solid var(--akzent);
+    outline-offset: 3px;
+  }
+  .optin a {
+    color: var(--text);
+  }
+  .anmeldung[data-fehler='optin'] .haken {
+    border-color: var(--fehler);
+    animation: wackeln 360ms var(--ease-out);
+  }
+
+  /* Knopf */
+  .knopf {
+    position: relative;
+    height: 56px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--akzent-verlauf);
+    color: var(--akzent-dunkel);
+    font: 700 18px/1 var(--f-high);
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(241, 90, 36, 0.35);
+    overflow: hidden;
+    transition:
+      transform 160ms var(--ease-out),
+      box-shadow 200ms ease,
+      filter 200ms ease;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .knopf::after {
+    /* Lichtkante, läuft beim Hover einmal durch */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .knopf:hover {
+      box-shadow: 0 12px 32px rgba(241, 90, 36, 0.5);
+    }
+    .knopf:hover::after {
+      transform: translateX(110%);
+      transition: transform 700ms var(--ease-out);
+    }
+  }
+  .knopf:active {
+    transform: scale(0.97);
+  }
+  .knopf-inhalt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    transition:
+      opacity 200ms ease,
+      transform 260ms var(--ease-out),
+      filter 200ms ease;
+  }
+  .knopf-inhalt:not([data-text-fuer='leer']) {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(2px);
+  }
+  .anmeldung[data-zustand='senden'] [data-text-fuer='leer'],
+  .anmeldung[data-zustand='fertig'] [data-text-fuer='leer'] {
+    opacity: 0;
+    transform: translateY(-12px);
+    filter: blur(2px);
+  }
+  .anmeldung[data-zustand='senden'] [data-text-fuer='senden'],
+  .anmeldung[data-zustand='fertig'] [data-text-fuer='fertig'] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .anmeldung[data-zustand='senden'] .knopf {
+    cursor: progress;
+  }
+  .anmeldung[data-zustand='fertig'] .knopf {
+    background: var(--erfolg);
+    color: #04210a;
+    box-shadow: 0 8px 24px rgba(8, 195, 2, 0.3);
+    cursor: default;
+  }
+  .kreisel {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(26, 15, 8, 0.25);
+    border-top-color: var(--akzent-dunkel);
+    animation: drehen 600ms linear infinite;
+  }
+  .haken-strich {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+  .anmeldung[data-zustand='fertig'] .haken-strich {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 360ms var(--ease-out) 120ms;
+  }
+
+  /* Meldung */
+  .meldung {
+    min-height: 1.5em;
+    margin: 0;
+    padding-inline: var(--s-1);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-mittel);
+  }
+  .meldung:empty {
+    min-height: 0;
+    margin-top: calc(-1 * var(--s-3));
+  }
+  .klein {
+    margin: 0;
+    padding-inline: var(--s-1);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-mittel);
+  }
+  .klein a {
+    color: var(--text-mittel);
+  }
+  .anmeldung[data-fehler] .meldung {
+    color: var(--fehler);
+  }
+  .anmeldung[data-zustand='fertig'] .meldung {
+    color: var(--text);
+  }
+
+  @keyframes drehen {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes wackeln {
+    20% { transform: translateX(-5px); }
+    45% { transform: translateX(4px); }
+    70% { transform: translateX(-2px); }
+    100% { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feld input, .haken { animation: none !important; }
+    .knopf-inhalt { transform: none !important; filter: none !important; }
+    .knopf::after { display: none; }
+  }
+</style>
+
+<script>
+  import { anmeldungStarten } from '../scripts/anmeldung';
+  anmeldungStarten();
+</script>

@@ -1,49 +1,8 @@
 ---
-import Layout from "../layouts/Layout.astro";
+export const prerender = true;
+import Rechtliches from '../layouts/Rechtliches.astro';
+import inhalt from '../inhalt/impressum.html?raw';
 ---
 
-<Layout title="Impressum">
-  <main>
-    <div class="impr">
-      <h1>Impressum</h1>
-      <ul>
-        <li>
-          Jan Pascal Hellmann <br /> Yves-Alexander Krohn <br /> Julian Celian Schultheiß
-        </li>
-        <li>Faktum</li>
-        <li>Andreasstraße 2a <br /> 31134 Hildesheim <br /> Deutschland</li>
-        <li>E-Mail: info@faktum-app.de</li>
-      </ul>
-    </div>
-  </main>
-
-  <style>
-    .impr {
-      display: flex;
-      flex-direction: column;
-      padding-top: 10%;
-      padding-inline: 5vw;
-      padding-bottom: 10%;
-      max-width: 500px;
-      margin-inline: auto;
-      align-items: center;
-    }
-    h1 {
-      color: var(--text);
-      font-family: var(--arth);
-      margin-inline: auto;
-    }
-
-    ul {
-      align-self: flex-start;
-    }
-
-    li {
-      color: var(--text);
-      font-size: 1.25rem;
-      list-style: none;
-      font-family: var(--upg);
-      padding-bottom: 10px;
-    }
-  </style>
-</Layout>
+<!-- Wortlaut 1:1 von faktum-app.de/impressum übernommen (Stand 03.12.2026) -->
+<Rechtliches title="Impressum"><Fragment set:html={inhalt} /></Rechtliches>

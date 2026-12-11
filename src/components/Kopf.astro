@@ -1,0 +1,36 @@
+---
+---
+
+<header class="kopf">
+  <div class="wrap kopf-innen">
+    <a href="/" class="logo" aria-label="Faktum, zur Startseite">
+      <img src="/img/faktum-logo-hell.svg" alt="Faktum" width="1571" height="398" />
+    </a>
+  </div>
+</header>
+
+<style>
+  .kopf {
+    position: relative;
+    z-index: 5;
+  }
+  .kopf-innen {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    padding-top: max(var(--s-3), env(safe-area-inset-top));
+  }
+  .logo {
+    display: block;
+    padding: var(--s-2) 0;
+    border-radius: 8px;
+  }
+  .logo img {
+    height: 32px;
+    width: auto;
+  }
+  @media (min-width: 1024px) {
+    .kopf-innen { min-height: 96px; }
+    .logo img { height: 40px; }
+  }
+</style>

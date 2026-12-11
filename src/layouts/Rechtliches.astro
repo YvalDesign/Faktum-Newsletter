@@ -1,0 +1,57 @@
+---
+import Basis from './Basis.astro';
+import Kopf from '../components/Kopf.astro';
+import Fuss from '../components/Fuss.astro';
+interface Props { title: string; }
+const { title } = Astro.props;
+---
+
+<Basis title={`${title} · Faktum`}>
+  <Kopf />
+  <main class="wrap rechtlich">
+    <a class="zurueck" href="/">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      Zur Startseite
+    </a>
+    <h1 class="h2">{title}</h1>
+    <div class="fliesstext"><slot /></div>
+  </main>
+  <Fuss />
+</Basis>
+
+<style>
+  .rechtlich {
+    padding-block: var(--s-5) var(--s-9);
+  }
+  .zurueck {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    margin-bottom: var(--s-5);
+    color: var(--text-mittel);
+    text-decoration: none;
+    font-size: 16px;
+  }
+  .zurueck:hover { color: var(--text); }
+  .fliesstext {
+    margin-top: var(--s-6);
+    max-width: 68ch;
+    font-size: 17px;
+    color: var(--text-mittel);
+    overflow-wrap: anywhere;
+  }
+  .fliesstext :global(h2) {
+    margin: var(--s-7) 0 var(--s-3);
+    font-family: var(--f-head);
+    font-style: italic;
+    font-weight: 900;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .fliesstext :global(p), .fliesstext :global(ul), .fliesstext :global(ol) { margin: 0 0 var(--s-4); }
+  .fliesstext :global(ul) { padding-left: 1.2em; }
+  .fliesstext :global(li) { margin-bottom: var(--s-2); }
+  .fliesstext :global(a) { color: var(--text); }
+</style>

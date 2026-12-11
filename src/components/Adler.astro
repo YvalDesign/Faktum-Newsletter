@@ -1,0 +1,102 @@
+---
+/**
+ * Der Faktum-Adler. Alle Posen liegen übereinander, sichtbar ist immer nur die in data-pose.
+ * Das Formular (anmeldung.ts) setzt data-pose je nach Zustand.
+ */
+interface Props {
+  id: string;
+  start: string;
+  posen: string[];
+  class?: string;
+}
+const { id, start, posen, class: klasse } = Astro.props;
+
+const beschreibung: Record<string, string> = {
+  winken: 'Der Faktum-Adler winkt dir zu',
+  zeigen: 'Der Adler zeigt auf das Anmeldeformular',
+  karte: 'Der Adler hält eine Karte hoch, bereit zum Einwerfen',
+  einwerfen: 'Der Adler wirft eine Karte in eine Box',
+  jubeln: 'Der Adler jubelt mit ausgebreiteten Flügeln',
+  nachdenken: 'Der Adler überlegt',
+  warten: 'Der Adler schaut auf seine Taschenuhr',
+  zeitung: 'Der Adler liest Zeitung',
+  applaus: 'Der Adler applaudiert',
+  laptop: 'Der Adler hält einen Laptop',
+};
+---
+
+<div class:list={['adler', klasse]} id={id} data-pose={start} role="img" aria-label={beschreibung[start]}>
+  <div class="adler-koerper">
+    {
+      posen.map((p) => (
+        <img
+          src={`/img/adler/${p}.webp`}
+          alt=""
+          width="760"
+          height="800"
+          data-pose-bild={p}
+          class={p === start ? 'aktiv' : undefined}
+          data-text={beschreibung[p]}
+          loading={p === start ? 'eager' : 'lazy'}
+          decoding="async"
+          draggable="false"
+        />
+      ))
+    }
+  </div>
+  <div class="adler-schatten" aria-hidden="true"></div>
+</div>
+
+<style>
+  .adler {
+    position: relative;
+    aspect-ratio: 760 / 800;
+    pointer-events: none;
+    user-select: none;
+  }
+  .adler-koerper {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 100%;
+    animation: atmen 4.2s var(--ease-in-out) infinite alternate;
+  }
+  .adler img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 100%;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    filter: blur(4px);
+    transform-origin: 50% 100%;
+    transition:
+      opacity 180ms ease,
+      transform 320ms var(--ease-out),
+      filter 220ms ease;
+  }
+  .adler img.aktiv {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .adler-schatten {
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: -2%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+    z-index: -1;
+  }
+  @keyframes atmen {
+    from { transform: translateY(0) rotate(var(--neigung, 0deg)); }
+    to { transform: translateY(-6px) rotate(var(--neigung, 0deg)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .adler-koerper { animation: none; }
+    .adler img { transform: none; filter: none; transition: opacity 200ms ease; }
+  }
+</style>
